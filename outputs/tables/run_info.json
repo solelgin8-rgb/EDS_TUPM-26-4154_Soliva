@@ -1,0 +1,10 @@
+{
+  "rows_raw": 54986,
+  "rows_final": 47252,
+  "seconds": 29.51,
+  "ran_at": "2026-12-06 14:24:10",
+  "filter": "asset_id == 0; train_test == 'train'; status_type_id == 0",
+  "source_file": "0.csv",
+  "time_min": "2022-08-04 06:10:00",
+  "time_max": "2023-08-04 06:00:00"
+}

@@ -1,45 +1,73 @@
 {% extends "base.html" %}
 {% block title %}Methodology{% endblock %}
 {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
 <section class="page">
   <h1>About and Methodology</h1>
   <p class="lead">How the data is processed and how this application relates to the research paper.</p>
 
-  <article class="card">
+  <article class="card source">
     <h2>Dataset source</h2>
-    <p>[TO BE COMPLETED: dataset name, URL, provider, license, and the selected subset (turbine ID and period).]</p>
+    <p><strong>Dataset:</strong> &ldquo;Wind Turbine SCADA Data For Early Fault Detection&rdquo; (CARE to Compare), by Christian G&uuml;ck,
+       Cyriana M. A. Roelofs and Stefan Faulstich, Fraunhofer IEE. Original record on Zenodo
+       (<a href="https://doi.org/10.5281/zenodo.10958774" target="_blank" rel="noopener">doi:10.5281/zenodo.10958774</a>);
+       the copy used here was downloaded from a Kaggle re-upload, which may be an older version than the latest Zenodo release.</p>
+    <p><strong>License:</strong> Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
+       The subset in this project is credited to the original authors and shared under the same license.</p>
+    <p><strong>Primary reference:</strong> C. G&uuml;ck, C. M. A. Roelofs and S. Faulstich, &ldquo;CARE to Compare: A real-world dataset for anomaly
+       detection in wind turbine data,&rdquo; <em>Data</em>, vol. 9, no. 12, p. 138, 2024, doi:10.3390/data9120138.</p>
+    <p><strong>Selected subset:</strong> Wind Farm A, file <code>0.csv</code>, turbine (asset) 0, 10-minute SCADA records.
+       Variables used: nacelle temperature (<code>sensor_43_avg</code>), ambient temperature (<code>sensor_0_avg</code>),
+       grid power (<code>power_30_avg</code>) and the timestamp, always the 10-minute average columns.</p>
+    <p><strong>Unique filter:</strong> <code>asset_id == 0</code>, <code>train_test == 'train'</code> and <code>status_type_id == 0</code>.
+       The <code>train</code> rows exclude the labelled fault window that the dataset places at the end of the file. Status 0 means
+       normal operation without limitations. Of 54,986 records, 52,148 are training rows and 47,252 also have status 0
+       (period 2022-08-04 to 2023-08-04 in dataset time). No rows were lost to duplicates or missing values.</p>
   </article>
 
   <article class="card">
     <h2>Processing steps</h2>
     <ol>
-      <li><strong>Load</strong> the approved dataset and verify the required columns.</li>
-      <li><strong>Standardize</strong> numeric and date fields and record conversion failures.</li>
-      <li><strong>Filter</strong> to the approved unique subset.</li>
-      <li><strong>Clean</strong> missing values and duplicates, and flag invalid values.</li>
-      <li><strong>Analyze</strong> descriptive statistics, skewness, outliers, correlation, and group comparison.</li>
-      <li><strong>Visualize</strong> three static graphs and two animations from the same data.</li>
-      <li><strong>Present</strong> the results inside this protected application.</li>
-      <li><strong>Export</strong> the cleaned data, tables, graphs, and animations.</li>
+      <li><strong>Load</strong> the dataset and verify that every required column exists.</li>
+      <li><strong>Standardize</strong> timestamps and numeric fields, counting any conversion failures.</li>
+      <li><strong>Filter</strong> to the approved subset above, logging the row count after each rule.</li>
+      <li><strong>Clean</strong> duplicate timestamps and missing values (rows are dropped, never filled with zeros) and exclude physically implausible readings.</li>
+      <li><strong>Analyze</strong> with NumPy and SciPy: mean, median, sample standard deviation and variance, skewness, IQR outliers, Pearson and Spearman correlation, and a low-load vs high-load comparison.</li>
+      <li><strong>Visualize</strong> four static graphs (Matplotlib) and two animations (Plotly).</li>
+      <li><strong>Present</strong> everything in this protected dashboard, with an interpretation next to each result.</li>
+      <li><strong>Export</strong> the cleaned data, tables, graphs and animations to the <code>data/</code> and <code>outputs/</code> folders.</li>
     </ol>
   </article>
 
   <article class="card">
+    <h2>Statistical definitions</h2>
+    <p>Standard deviation and variance are sample statistics (divisor n&minus;1). Skewness is the adjusted Fisher&ndash;Pearson coefficient.
+       Outliers follow the IQR rule (below Q1 &minus; 1.5&times;IQR or above Q3 + 1.5&times;IQR); they are flagged and kept, not deleted.
+       Low load means power at or below the 25th percentile and high load means power at or above the 75th percentile of the filtered data.
+       Spearman rank correlation is reported beside Pearson because power is strongly skewed.</p>
+  </article>
+
+  <article class="card">
     <h2>Application features</h2>
-    <p>
-      Registration and sign-in with hashed passwords, CSRF-protected forms, a protected research
-      dashboard, and protected output files. The accounts database is created empty on first launch.
-    </p>
+    <p>Registration and sign-in with hashed passwords, CSRF-protected forms and POST logout, a protected research dashboard,
+       and protected output files. The accounts database is created empty on first launch and the secret key is read from an environment variable.</p>
   </article>
 
   <article class="card">
     <h2>Limitations</h2>
-    <p>[TO BE COMPLETED after analysis: sample size, sampling interval, missing sensors, and the fact that associations do not establish causation.]</p>
+    <ol>
+      <li>The analysis covers one turbine in one wind farm over about one year, so the results do not generalize to other turbines or sites.</li>
+      <li>Temperature sensors report whole degrees Celsius, so many readings repeat.</li>
+      <li>Power is scaled by the turbine's rated power and timestamps were shifted by whole years by the dataset authors, so the calendar year is not real.</li>
+      <li>In Wind Farm A, status labels come from the operator's fault logbook, not from live operating states. Status 0 therefore does not guarantee that the turbine was generating, and the low-load group has power close to zero.</li>
+      <li>The records are a 10-minute time series, so neighbouring readings are not independent. Results are descriptive associations and do not show cause and effect or detect faults.</li>
+      <li>The Kaggle copy may be an older release than the latest Zenodo version.</li>
+    </ol>
   </article>
 
   <article class="card">
     <h2>Relationship to the research paper</h2>
-    <p>The dashboard and the IEEE paper use the same final subset, cleaning rules, and statistical definitions.</p>
+    <p>The dashboard and the IEEE paper use the same final subset, cleaning rules and statistical definitions.</p>
   </article>
 </section>
 {% endblock %}

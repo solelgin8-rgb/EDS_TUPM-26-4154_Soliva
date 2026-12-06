@@ -37,7 +37,7 @@ def make_static(df, st, folder):
     sc = ax.scatter(s[C.COL_POWER], s[C.COL_NACELLE], c=s[C.COL_AMBIENT], s=6, alpha=0.6, cmap="coolwarm")
     fig.colorbar(sc, ax=ax, label="Ambient temperature (degC)")
     ax.set(title="Nacelle temperature vs grid power, coloured by ambient temperature",
-           xlabel="Grid power (dataset-scaled units)", ylabel="Nacelle temperature (degC)")
+           xlabel="Grid power (fraction of rated power)", ylabel="Nacelle temperature (degC)")
     paths.append(_save(fig, folder, "fig2_scatter.png"))
 
     # 3. Boxplot. Question: do low-load and high-load periods differ in nacelle temperature?
@@ -95,8 +95,8 @@ def make_animations(df, folder):
     fig = go.Figure(data=traces(ends[0]),
                     frames=[go.Frame(data=traces(n), name=str(i)) for i, n in enumerate(ends)])
     fig.update_layout(
-        title="Daily mean nacelle and ambient temperature, revealed over time (dataset timestamps are shifted)",
-        xaxis=dict(range=[d.index[0], d.index[-1]], title="Date (dataset time)"),
+        title="Daily mean nacelle and ambient temperature, revealed over time",
+        xaxis=dict(range=[d.index[0], d.index[-1]], title="Date (dataset time, shifted by whole years)"),
         yaxis=dict(range=[ymin, ymax], title="Temperature (degC)"),
         updatemenus=[dict(type="buttons", x=0.0, y=1.15, buttons=[
             dict(label="Play", method="animate", args=[None, {"frame": {"duration": 120}, "fromcurrent": True}]),
@@ -124,7 +124,7 @@ def make_animations(df, folder):
                     frames=[go.Frame(data=[month_trace(m)], name=str(m)) for m in labels])
     fig.update_layout(
         title="Nacelle temperature vs grid power, one frame per month (colour = ambient)",
-        xaxis=dict(range=xr, title="Grid power (scaled units)"),
+        xaxis=dict(range=xr, title="Grid power (fraction of rated power)"),
         yaxis=dict(range=yr, title="Nacelle temperature (degC)"),
         updatemenus=[dict(type="buttons", x=0.0, y=1.15, buttons=[
             dict(label="Play", method="animate", args=[None, {"frame": {"duration": 700}, "fromcurrent": True}]),

@@ -7,7 +7,7 @@ from . import config as C
 
 VARS = {C.COL_NACELLE: "Nacelle temperature (degC)",
         C.COL_AMBIENT: "Ambient temperature (degC)",
-        C.COL_POWER: "Grid power (scaled units)"}
+        C.COL_POWER: "Grid power (fraction of rated power)"}
 
 
 def iqr_outliers(x):

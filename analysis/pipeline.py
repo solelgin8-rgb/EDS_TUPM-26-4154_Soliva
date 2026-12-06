@@ -1,6 +1,8 @@
 """Orchestrates the whole analysis. Flask calls run_pipeline(); you can also run:  python -m analysis.pipeline"""
+import json
 import os
 import time
+from datetime import datetime
 
 from . import config as C
 from .loader import load_data, standardize
@@ -37,6 +39,17 @@ def run_pipeline(path=None, out_dir=None, animations=True):
             anims = make_animations(df, os.path.join(out_dir, "animations"))
         except ImportError as exc:
             anim_error = str(exc)
+
+    flt = (f"{C.COL_ASSET} == {C.FILTER_ASSET}; {C.COL_SPLIT} == '{C.FILTER_SPLIT}'; "
+           f"{C.COL_STATUS} == {C.FILTER_STATUS}")
+    if C.FILTER_START or C.FILTER_END:
+        flt += f"; time {C.FILTER_START or '...'} to {C.FILTER_END or '...'}"
+    info = {"rows_raw": len(raw), "rows_final": len(df), "seconds": round(time.perf_counter() - t0, 2),
+            "ran_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "filter": flt,
+            "source_file": os.path.basename(path or C.DATA_FILE),
+            "time_min": str(df[C.COL_TIME].min()), "time_max": str(df[C.COL_TIME].max())}
+    with open(os.path.join(tables, "run_info.json"), "w") as fh:
+        json.dump(info, fh, indent=2)
 
     return {"rows_raw": len(raw), "rows_final": len(df), "seconds": round(time.perf_counter() - t0, 2),
             "figures": [os.path.basename(p) for p in figs],

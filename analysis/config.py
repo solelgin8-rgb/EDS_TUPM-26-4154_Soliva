@@ -13,7 +13,7 @@ COL_STATUS = "status_type_id"
 COL_SPLIT = "train_test"
 COL_NACELLE = "sensor_43_avg"   # Nacelle temperature (degC)
 COL_AMBIENT = "sensor_0_avg"    # Ambient temperature (degC)
-COL_POWER = "power_30_avg"      # Grid power (dataset-scaled, NOT kW)
+COL_POWER = "power_30_avg"      # Grid power (fraction of rated power, NOT kW)
 COL_WIND = "wind_speed_3_avg"   # Wind speed (m/s), context only
 
 REQUIRED = [COL_TIME, COL_ASSET, COL_STATUS, COL_SPLIT,
@@ -31,7 +31,7 @@ FILTER_END = None                # e.g. "2023-06-30"
 LIMITS = {
     COL_NACELLE: (-30.0, 90.0),   # degC
     COL_AMBIENT: (-30.0, 55.0),   # degC
-    COL_POWER: (-0.05, 1.10),     # scaled units; tiny negatives = auxiliary consumption
+    COL_POWER: (-0.05, 1.10),     # fraction of rated power; tiny negatives = auxiliary consumption
 }
 
 # Load groups: low = power <= Q25, high = power >= Q75 of the filtered data

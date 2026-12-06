@@ -1,7 +1,9 @@
 import os
+import threading
+
 from dotenv import load_dotenv
 from flask import (Flask, render_template, redirect, url_for, flash,
-                   send_from_directory, abort)
+                   send_from_directory)
 from flask_login import (LoginManager, login_user, login_required,
                          logout_user, current_user)
 from flask_wtf.csrf import CSRFProtect, CSRFError
@@ -9,6 +11,8 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 from forms import RegisterForm, LoginForm
 from models import db, User
+from analysis.pipeline import run_pipeline
+from analysis.report import load_report
 
 load_dotenv()
 
@@ -26,14 +30,16 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 os.makedirs(app.instance_path, exist_ok=True)
 
-csrf = CSRFProtect(app)          # protects every POST, including logout
+csrf = CSRFProtect(app)          # protects every POST, including logout and run-analysis
 db.init_app(app)
 login_manager = LoginManager(app)
 login_manager.login_view = 'login'
 login_manager.login_message = 'Please sign in to access the research dashboard.'
 
 with app.app_context():
-    db.create_all()              # creates an empty account database for the evaluator
+    db.create_all()
+
+analysis_lock = threading.Lock()  # only one analysis run at a time
 
 
 @login_manager.user_loader
@@ -92,14 +98,40 @@ def logout():
 
 
 @app.route('/signed-out')
-def signed_out():                # public page: the session has already ended
+def signed_out():
     return render_template('signed_out.html')
 
 
 @app.route('/dashboard')
 @login_required
 def dashboard():
-    return render_template('dashboard.html')
+    return render_template('dashboard.html', report=load_report(OUTPUT_DIR))
+
+
+@app.route('/run-analysis', methods=['POST'])
+@login_required
+def run_analysis():
+    if not analysis_lock.acquire(blocking=False):
+        flash('An analysis is already running. Please wait a moment and refresh.')
+        return redirect(url_for('dashboard'))
+    try:
+        result = run_pipeline(out_dir=OUTPUT_DIR)
+    except FileNotFoundError as exc:
+        flash(str(exc))
+    except KeyError as exc:
+        flash(f'Dataset problem: {exc.args[0]}')
+    except ValueError as exc:
+        flash(f'Analysis could not run: {exc}')
+    except Exception:
+        app.logger.exception('Analysis failed')
+        flash('The analysis failed unexpectedly. Check the terminal for details.')
+    else:
+        flash(f"Analysis finished in {result['seconds']} s using {result['rows_final']:,} records.")
+        if result['animation_error']:
+            flash('Animations were skipped: ' + result['animation_error'])
+    finally:
+        analysis_lock.release()
+    return redirect(url_for('dashboard'))
 
 
 @app.route('/outputs/<path:filename>')

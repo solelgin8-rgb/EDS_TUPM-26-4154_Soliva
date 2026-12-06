@@ -1,4 +1,4 @@
-,Nacelle temperature (degC),Ambient temperature (degC),Grid power (scaled units)
+,Nacelle temperature (degC),Ambient temperature (degC),Grid power (fraction of rated power)
 n,47252.0,47252.0,47252.0
 mean,29.358,19.127,0.28
 median,29.0,18.0,0.112

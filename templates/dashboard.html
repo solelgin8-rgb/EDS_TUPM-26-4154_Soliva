@@ -1,34 +1,107 @@
 {% extends "base.html" %}
 {% block title %}Research Dashboard{% endblock %}
 {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
 <section class="page">
   <h1>Research Dashboard</h1>
   <p class="lead">Signed in as {{ current_user.email }}</p>
 
   <div class="grid three">
     <article class="card stat"><span class="label">Topic ID</span><span class="value">REN-04</span></article>
-    <article class="card stat"><span class="label">Observations analyzed</span><span class="value">&ndash;</span></article>
-    <article class="card stat"><span class="label">Selected subset</span><span class="value">&ndash;</span></article>
+    <article class="card stat"><span class="label">Observations analyzed</span>
+      <span class="value">{% if report %}{{ "{:,}".format(report.n) }}{% else %}&ndash;{% endif %}</span></article>
+    <article class="card stat"><span class="label">Selected subset</span>
+      <span class="value" style="font-size:1.05rem">Wind Farm A &middot; turbine 0 &middot; normal operation</span></article>
   </div>
 
+  <div class="actions">
+    <form method="POST" action="{{ url_for('run_analysis') }}" id="run-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn" id="run-btn">{% if report %}Re-run analysis{% else %}Run analysis{% endif %}</button>
+    </form>
+    <span class="meta" id="run-status">
+      {% if report %}Last run {{ report.info.ran_at }} &middot; {{ report.info.seconds }} s &middot; source file {{ report.info.source_file }}
+      {% else %}No results yet. Click Run analysis to process the dataset.{% endif %}
+    </span>
+  </div>
+
+  {% if not report %}
   <article class="card">
+    <h2>Nothing to show yet</h2>
+    <p class="muted">The dashboard fills with the dataset summary, statistics, graphs and animations after the first run.
+       Make sure the dataset file is in the <code>data/</code> folder.</p>
+  </article>
+  {% else %}
+
+  <article class="card source">
     <h2>Dataset summary and cleaning</h2>
-    <p class="muted">Dataset source, filter, cleaning summary, and cleaned-data preview will appear here after the pipeline is added.</p>
+    <p><strong>Source:</strong> CARE to Compare wind turbine SCADA data (Gück, Roelofs and Faulstich, Fraunhofer IEE),
+       Wind Farm A, file <code>{{ report.info.source_file }}</code>, license CC BY-SA 4.0. Obtained through a Kaggle copy;
+       original record on Zenodo.</p>
+    <p><strong>Filter:</strong> {{ report.info.filter }}. Period in file: {{ report.info.time_min }} to {{ report.info.time_max }}.
+       Status 0 means normal operation without limitations (dataset documentation); in Wind Farm A the status labels come from the operator's fault logbook.
+       Power is scaled by the turbine's rated power (a fraction, not kW), and timestamps were shifted by whole years, so the time of year is preserved but the calendar year is not real.</p>
+    <p class="muted">Rows at each stage:</p>
+    <div class="table-wrap">{{ report.tables.stages|safe }}</div>
+    <p class="muted">Cleaning counts:</p>
+    <div class="table-wrap">{{ report.tables.notes|safe }}</div>
+    {% if report.tables.preview %}
+    <p class="muted">First 10 rows of the cleaned data:</p>
+    <div class="table-wrap">{{ report.tables.preview|safe }}</div>
+    {% endif %}
   </article>
 
   <article class="card">
-    <h2>Statistical results</h2>
-    <p class="muted">Descriptive statistics, skewness, outliers, correlation, and group comparison will appear here.</p>
+    <h2>Descriptive statistics</h2>
+    <p class="muted">Sample statistics (ddof = 1); outliers flagged by the IQR rule, not removed.</p>
+    <div class="table-wrap">{{ report.tables.descriptive|safe }}</div>
+    <p class="interp"><strong>Interpretation.</strong> {{ report.interp.distribution }}</p>
+    <p class="interp"><strong>Outliers.</strong> {{ report.interp.outliers }}</p>
+  </article>
+
+  <article class="card">
+    <h2>Correlation</h2>
+    <div class="table-wrap">{{ report.tables.correlations|safe }}</div>
+    <p class="interp"><strong>Interpretation.</strong> {{ report.interp.correlation }}</p>
+  </article>
+
+  <article class="card">
+    <h2>Low-load vs high-load comparison</h2>
+    <div class="table-wrap">{{ report.tables.groups|safe }}</div>
+    <p class="interp"><strong>Interpretation.</strong> {{ report.interp.groups }}</p>
   </article>
 
   <article class="card">
     <h2>Static graphs</h2>
-    <p class="muted">Three graphs with interpretations will appear here.</p>
+    {% for fname, title, text in report.figures %}
+    <figure class="figure">
+      <img src="{{ url_for('outputs', filename='static/' + fname) }}" alt="{{ title }}">
+      <figcaption>{{ title }}</figcaption>
+      <p class="interp"><strong>Interpretation.</strong> {{ text }}</p>
+    </figure>
+    {% endfor %}
   </article>
 
   <article class="card">
     <h2>Data animations</h2>
-    <p class="muted">Two playable animations with Play and Pause controls will appear here.</p>
+    {% for fname, title, text in report.animations %}
+    <figure class="figure">
+      <figcaption>{{ title }}</figcaption>
+      <iframe class="anim-frame" src="{{ url_for('outputs', filename='animations/' + fname) }}" title="{{ title }}"></iframe>
+      <p class="interp"><strong>How to read it.</strong> {{ text }}</p>
+    </figure>
+    {% else %}
+    <p class="muted">Animations are not available. Install Plotly (<code>pip install plotly</code>) and run the analysis again.
+       They load the Plotly library from the internet.</p>
+    {% endfor %}
   </article>
+  {% endif %}
 </section>
+<script>
+  document.getElementById('run-form').addEventListener('submit', function () {
+    var b = document.getElementById('run-btn');
+    b.disabled = true; b.textContent = 'Running...';
+    document.getElementById('run-status').textContent = 'Processing the dataset and building graphs. This takes a few seconds.';
+  });
+</script>
 {% endblock %}
