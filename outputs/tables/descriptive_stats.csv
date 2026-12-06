@@ -1,0 +1,13 @@
+,Nacelle temperature (degC),Ambient temperature (degC),Grid power (scaled units)
+n,47252.0,47252.0,47252.0
+mean,29.358,19.127,0.28
+median,29.0,18.0,0.112
+std (ddof=1),5.393,5.397,0.342
+variance (ddof=1),29.081,29.128,0.117
+skewness (sample),0.438,0.544,0.997
+min,15.0,4.0,-0.015
+max,48.0,41.0,0.976
+IQR,8.0,8.0,0.494
+outlier lower fence,13.0,3.0,-0.743
+outlier upper fence,45.0,35.0,1.234
+outliers (IQR rule),58.0,227.0,0.0

@@ -1,0 +1,22 @@
+item,count,kind
+loaded,54986,rows after stage
+asset_id == 0,54986,rows after stage
+train_test == 'train',52148,rows after stage
+status_type_id == 0,47252,rows after stage
+after duplicate removal,47252,rows after stage
+after missing-value rule,47252,rows after stage
+final analysis rows,47252,rows after stage
+unparseable timestamps,0,count
+values that failed numeric conversion in sensor_43_avg,0,count
+values that failed numeric conversion in sensor_0_avg,0,count
+values that failed numeric conversion in power_30_avg,0,count
+values that failed numeric conversion in wind_speed_3_avg,0,count
+duplicate timestamps removed,0,count
+missing values in sensor_43_avg,0,count
+missing values in sensor_0_avg,0,count
+missing values in power_30_avg,0,count
+rows dropped for missing key variable,0,count
+"sensor_43_avg outside plausible range [-30.0, 90.0] (flagged)",0,count
+"sensor_0_avg outside plausible range [-30.0, 55.0] (flagged)",0,count
+"power_30_avg outside plausible range [-0.05, 1.1] (flagged)",0,count
+implausible rows excluded,0,count
