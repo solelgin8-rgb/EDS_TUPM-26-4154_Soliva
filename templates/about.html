@@ -1,6 +1,45 @@
-{% extends 'base.html' %}
-{% block title %}About{% endblock %}
+{% extends "base.html" %}
+{% block title %}Methodology{% endblock %}
 {% block content %}
-<h2>About This App</h2>
-<p>This Flask app demonstrates user login, database integration, and template rendering.</p>
+<section class="page">
+  <h1>About and Methodology</h1>
+  <p class="lead">How the data is processed and how this application relates to the research paper.</p>
+
+  <article class="card">
+    <h2>Dataset source</h2>
+    <p>[TO BE COMPLETED: dataset name, URL, provider, license, and the selected subset (turbine ID and period).]</p>
+  </article>
+
+  <article class="card">
+    <h2>Processing steps</h2>
+    <ol>
+      <li><strong>Load</strong> the approved dataset and verify the required columns.</li>
+      <li><strong>Standardize</strong> numeric and date fields and record conversion failures.</li>
+      <li><strong>Filter</strong> to the approved unique subset.</li>
+      <li><strong>Clean</strong> missing values and duplicates, and flag invalid values.</li>
+      <li><strong>Analyze</strong> descriptive statistics, skewness, outliers, correlation, and group comparison.</li>
+      <li><strong>Visualize</strong> three static graphs and two animations from the same data.</li>
+      <li><strong>Present</strong> the results inside this protected application.</li>
+      <li><strong>Export</strong> the cleaned data, tables, graphs, and animations.</li>
+    </ol>
+  </article>
+
+  <article class="card">
+    <h2>Application features</h2>
+    <p>
+      Registration and sign-in with hashed passwords, CSRF-protected forms, a protected research
+      dashboard, and protected output files. The accounts database is created empty on first launch.
+    </p>
+  </article>
+
+  <article class="card">
+    <h2>Limitations</h2>
+    <p>[TO BE COMPLETED after analysis: sample size, sampling interval, missing sensors, and the fact that associations do not establish causation.]</p>
+  </article>
+
+  <article class="card">
+    <h2>Relationship to the research paper</h2>
+    <p>The dashboard and the IEEE paper use the same final subset, cleaning rules, and statistical definitions.</p>
+  </article>
+</section>
 {% endblock %}

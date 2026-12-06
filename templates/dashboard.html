@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Research Dashboard{% endblock %}
+{% block content %}
+<section class="page">
+  <h1>Research Dashboard</h1>
+  <p class="lead">Signed in as {{ current_user.email }}</p>
+
+  <div class="grid three">
+    <article class="card stat"><span class="label">Topic ID</span><span class="value">REN-04</span></article>
+    <article class="card stat"><span class="label">Observations analyzed</span><span class="value">&ndash;</span></article>
+    <article class="card stat"><span class="label">Selected subset</span><span class="value">&ndash;</span></article>
+  </div>
+
+  <article class="card">
+    <h2>Dataset summary and cleaning</h2>
+    <p class="muted">Dataset source, filter, cleaning summary, and cleaned-data preview will appear here after the pipeline is added.</p>
+  </article>
+
+  <article class="card">
+    <h2>Statistical results</h2>
+    <p class="muted">Descriptive statistics, skewness, outliers, correlation, and group comparison will appear here.</p>
+  </article>
+
+  <article class="card">
+    <h2>Static graphs</h2>
+    <p class="muted">Three graphs with interpretations will appear here.</p>
+  </article>
+
+  <article class="card">
+    <h2>Data animations</h2>
+    <p class="muted">Two playable animations with Play and Pause controls will appear here.</p>
+  </article>
+</section>
+{% endblock %}

@@ -1,19 +1,18 @@
-{% extends 'base.html' %}
-{% block title %}Login{% endblock %}
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Sign In{% endblock %}
+{% block body_class %}auth{% endblock %}
 {% block content %}
-<h2>Login</h2>
-<form method="POST">
+{% include "_auth_bg.html" %}
+<section class="auth-card">
+  <h1>Sign In</h1>
+  <p class="muted">Access the REN-04 research dashboard.</p>
+  <form method="POST" novalidate>
     {{ form.hidden_tag() }}
-    <div>
-        {{ form.email.label }}<br>
-        {{ form.email(placeholder="Enter your email") }}
-    </div>
-    <div>
-        {{ form.password.label }}<br>
-        {{ form.password(placeholder="Enter your password") }}
-    </div>
-    <div>
-        {{ form.submit(class_="btn") }}
-    </div>
-</form>
+    {{ field(form.email, 'you@example.com', 'email') }}
+    {{ field(form.password, 'Your password', 'current-password') }}
+    {{ form.submit(class_='btn btn-block') }}
+  </form>
+  <p class="muted center">No account yet? <a href="{{ url_for('register') }}">Sign Up</a></p>
+</section>
 {% endblock %}

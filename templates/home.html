@@ -1,7 +1,43 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
 {% block title %}Home{% endblock %}
+{% block body_class %}auth{% endblock %}
 {% block content %}
-<h2>Hello, I am {{ name }}!</h2>
-<p>Welcome to my Flask Activity 10 web page.</p>
-<p>Section: {{ section }}</p>
+{% include "_auth_bg.html" %}
+<section class="hero">
+  <p class="eyebrow">Topic ID: {{ topic_id }}</p>
+  <h1>{{ title }}</h1>
+  <p class="lead">
+    An engineering data analytics web application that examines how wind turbine
+    nacelle temperature relates to ambient temperature and operating load.
+  </p>
+
+  <div class="grid two">
+    <article class="card">
+      <h2>Engineering problem</h2>
+      <p>
+        The nacelle houses the gearbox, generator, and power electronics. Its temperature
+        reflects heat produced under load and heat lost to the surrounding air. Unusual
+        nacelle temperatures are observations that need interpretation; they are not
+        automatically faults.
+      </p>
+    </article>
+    <article class="card">
+      <h2>Application purpose</h2>
+      <p>
+        After signing in, you can view the cleaned dataset, statistical results, three
+        static graphs, and two playable data animations, each with an engineering
+        interpretation.
+      </p>
+    </article>
+  </div>
+
+  <div class="actions">
+    {% if current_user.is_authenticated %}
+      <a class="btn" href="{{ url_for('dashboard') }}">Open Research Dashboard</a>
+    {% else %}
+      <a class="btn" href="{{ url_for('login') }}">Sign In</a>
+      <a class="btn btn-ghost" href="{{ url_for('register') }}">Create an account</a>
+    {% endif %}
+  </div>
+</section>
 {% endblock %}
